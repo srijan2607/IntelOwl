@@ -1,3 +1,6 @@
+// This file is a part of IntelOwl https://github.com/intelowlproject/IntelOwl
+// See the file 'LICENSE' for copying permission.
+
 import React, { useState } from "react";
 import PropTypes from "prop-types";
 import { Modal, ModalBody, ModalHeader } from "reactstrap";

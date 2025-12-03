@@ -14,6 +14,7 @@ from api_app.visualizers_manager.classes import (
     VisualizableBool,
     VisualizableDownload,
     VisualizableHorizontalList,
+    VisualizableImage,
     VisualizableLevel,
     VisualizableLevelSize,
     VisualizableObject,
@@ -32,6 +33,7 @@ from api_app.visualizers_manager.enums import (
     VisualizableSize,
     VisualizableTableColumnSize,
 )
+from api_app.visualizers_manager.exceptions import VisualizerConfigurationException
 from api_app.visualizers_manager.models import VisualizerConfig
 from tests import CustomTestCase
 
@@ -206,6 +208,91 @@ class VisualizableDownloadTestCase(CustomTestCase):
             "add_metadata_in_description": True,
         }
         self.assertEqual(vo.to_dict(), expected_result)
+
+
+class VisualizableImageTestCase(CustomTestCase):
+    def test_image_with_url(self):
+        """Test creating image with URL."""
+        img = VisualizableImage(
+            url="https://example.com/screenshot.png",
+            title="Test Screenshot",
+            description="A test image",
+        )
+        result = img.to_dict()
+
+        self.assertEqual(result["type"], "image")
+        self.assertEqual(result["url"], "https://example.com/screenshot.png")
+        self.assertEqual(result["title"], "Test Screenshot")
+        self.assertEqual(result["description"], "A test image")
+        self.assertEqual(result["base64"], "")
+
+    def test_image_with_base64(self):
+        """Test creating image with base64 data."""
+        base64_data = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=="
+        img = VisualizableImage(
+            base64=base64_data,
+            title="Base64 Image",
+        )
+        result = img.to_dict()
+
+        self.assertEqual(result["type"], "image")
+        self.assertEqual(result["url"], "")
+        self.assertIn("iVBORw0K", result["base64"])
+        self.assertEqual(result["title"], "Base64 Image")
+
+    def test_image_requires_url_or_base64(self):
+        """Test that either url or base64 is required."""
+        with self.assertRaises(VisualizerConfigurationException):
+            VisualizableImage(title="No source")
+
+    def test_image_url_takes_precedence(self):
+        """Test that URL is used when both are provided."""
+        img = VisualizableImage(
+            url="https://example.com/image.png",
+            base64="somebase64data",
+        )
+        result = img.to_dict()
+
+        self.assertEqual(result["url"], "https://example.com/image.png")
+        self.assertEqual(result["base64"], "")  # Should be cleared
+
+    def test_image_alt_fallback_to_description(self):
+        """Test alt text falls back to description."""
+        img = VisualizableImage(
+            url="https://example.com/image.png",
+            description="My Description",
+        )
+        self.assertEqual(img.alt, "My Description")
+
+    def test_image_alt_fallback_to_title(self):
+        """Test alt text falls back to title when no description."""
+        img = VisualizableImage(
+            url="https://example.com/image.png",
+            title="My Title",
+        )
+        self.assertEqual(img.alt, "My Title")
+
+    def test_image_custom_dimensions(self):
+        """Test custom width and height."""
+        img = VisualizableImage(
+            url="https://example.com/image.png",
+            max_width="500px",
+            max_height="300px",
+        )
+        result = img.to_dict()
+
+        self.assertEqual(result["max_width"], "500px")
+        self.assertEqual(result["max_height"], "300px")
+
+    def test_image_bool_true_with_url(self):
+        """Test __bool__ returns True when url is set."""
+        img = VisualizableImage(url="https://example.com/image.png")
+        self.assertTrue(bool(img))
+
+    def test_image_bool_true_with_base64(self):
+        """Test __bool__ returns True when base64 is set."""
+        img = VisualizableImage(base64="somedata")
+        self.assertTrue(bool(img))
 
 
 class VisualizableBoolTestCase(CustomTestCase):

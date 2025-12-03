@@ -146,7 +146,6 @@ class VisualizableTitle(VisualizableObject):
 
 
 class VisualizableDownload(VisualizableObject):
-
     def __init__(
         self,
         value: str,
@@ -630,7 +629,6 @@ class Visualizer(Plugin, metaclass=abc.ABCMeta):
         return PivotReport.objects.filter(job=self._job)
 
     def get_data_models(self) -> QuerySet:
-
         data_model_class = self._job.analyzable.get_data_model_class()
         analyzer_reports_pk = [report.pk for report in self.get_analyzer_reports()]
         return data_model_class.objects.filter(analyzers_report__in=analyzer_reports_pk)
