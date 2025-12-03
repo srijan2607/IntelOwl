@@ -8,6 +8,7 @@ import { BooleanVisualizer } from "./elements/bool";
 import { BaseVisualizer } from "./elements/base";
 import { VerticalListVisualizer } from "./elements/verticalList";
 import { TitleVisualizer } from "./elements/title";
+import { ImageVisualizer } from "./elements/image";
 
 import { VisualizerComponentType } from "./elements/const";
 import { getIcon } from "../../../common/icon/icons";
@@ -143,6 +144,26 @@ function convertToElement(element, idElement, isChild = false) {
           })}
           pageSize={element.pageSize}
           sortBy={[{ id: element.sortById, desc: element.sortByDesc }]}
+        />
+      );
+      break;
+    }
+    case VisualizerComponentType.IMAGE: {
+      visualizerElement = (
+        <ImageVisualizer
+          key={idElement}
+          id={idElement}
+          size={element.size}
+          alignment={element.alignment}
+          disable={element.disable}
+          url={element.url}
+          base64={element.base64}
+          title={element.title}
+          description={element.description}
+          alt={element.alt}
+          maxWidth={element.maxWidth}
+          maxHeight={element.maxHeight}
+          isChild={isChild}
         />
       );
       break;

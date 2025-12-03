@@ -197,6 +197,18 @@ function parseElementFields(rawElement) {
       validatedFields.sortByDesc = parseBool(rawElement.sort_by_desc);
       break;
     }
+    case VisualizerComponentType.IMAGE: {
+      validatedFields.url = parseString(rawElement.url);
+      validatedFields.base64 = parseString(rawElement.base64);
+      validatedFields.title = parseString(rawElement.title);
+      validatedFields.description = parseString(rawElement.description);
+      validatedFields.alt = parseString(
+        rawElement.alt || rawElement.description || rawElement.title,
+      );
+      validatedFields.maxWidth = parseString(rawElement.max_width || "100%");
+      validatedFields.maxHeight = parseString(rawElement.max_height || "400px");
+      break;
+    }
     // base case
     default: {
       validatedFields.value = parseString(rawElement.value);
