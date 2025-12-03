@@ -189,6 +189,83 @@ class VisualizableDownload(VisualizableObject):
         ]
 
 
+class VisualizableImage(VisualizableObject):
+    """
+    Visualizable component for embedding images from URLs or base64 data.
+
+    Example usage:
+        # From URL (e.g., URLscan screenshot)
+        VisualizableImage(
+            url="https://urlscan.io/screenshots/abc123.png",
+            title="Website Screenshot",
+            description="Screenshot captured during analysis"
+        )
+
+        # From base64
+        VisualizableImage(
+            base64="iVBORw0KGgoAAAANSUhEUgAA...",
+            title="Captured Image",
+            description="Image extracted from sample"
+        )
+    """
+
+    def __init__(
+        self,
+        url: str = "",
+        base64: str = "",
+        title: str = "",
+        description: str = "",
+        alt: str = "",
+        max_width: str = "100%",
+        max_height: str = "400px",
+        size: VisualizableSize = VisualizableSize.S_AUTO,
+        alignment: VisualizableAlignment = VisualizableAlignment.CENTER,
+        disable: bool = False,
+    ):
+        super().__init__(size, alignment, disable)
+
+        # Validation: at least one of url or base64 must be provided
+        if not url and not base64:
+            raise VisualizerConfigurationException(
+                "VisualizableImage requires either 'url' or 'base64' parameter"
+            )
+
+        # Warn if both are provided (url takes precedence)
+        if url and base64:
+            logger.warning(
+                "Both 'url' and 'base64' provided to VisualizableImage. "
+                "Using 'url' and ignoring 'base64'."
+            )
+            base64 = ""
+
+        self.url = url
+        self.base64 = base64
+        self.title = title
+        self.description = description
+        self.alt = alt or description or title  # Fallback for accessibility
+        self.max_width = max_width
+        self.max_height = max_height
+
+    @property
+    def attributes(self) -> List[str]:
+        return super().attributes + [
+            "url",
+            "base64",
+            "title",
+            "description",
+            "alt",
+            "max_width",
+            "max_height",
+        ]
+
+    @property
+    def type(self) -> str:
+        return "image"
+
+    def __bool__(self):
+        return bool(self.url) or bool(self.base64)
+
+
 class VisualizableBool(VisualizableBase):
     def __init__(
         self,
